@@ -36,7 +36,6 @@ import io.github.andrewauclair.moderndocking.internal.DockableWrapper;
 import io.github.andrewauclair.moderndocking.internal.DockedTabbedPanel;
 import io.github.andrewauclair.moderndocking.internal.DockingComponentUtils;
 import io.github.andrewauclair.moderndocking.internal.DockingInternal;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
 import io.github.andrewauclair.moderndocking.internal.DockingPanel;
 import io.github.andrewauclair.moderndocking.internal.FloatingFrame;
 import io.github.andrewauclair.moderndocking.internal.InternalRootDockingPanel;
@@ -414,7 +413,7 @@ public class DockingAPI {
 
             // fire an undock event if the dockable is changing windows
             if (wrapper.getWindow() != window) {
-                DockingListeners.fireUndockedEvent(dockable, false);
+                internals.getListeners().fireUndockedEvent(dockable, false);
             }
         }
 
@@ -423,7 +422,7 @@ public class DockingAPI {
         internals.getWrapper(dockable).setWindow(window);
 
         // fire a docked event when the component is actually added
-        DockingListeners.fireDockedEvent(dockable);
+        internals.getListeners().fireDockedEvent(dockable);
 
         appState.persist();
     }
@@ -513,7 +512,7 @@ public class DockingAPI {
 
             // fire an undock event if the dockable is changing windows
             if (wrapper.getWindow() != internals.getWrapper(source).getWindow()) {
-                DockingListeners.fireUndockedEvent(source, false);
+                internals.getListeners().fireUndockedEvent(source, false);
             }
         }
 
@@ -524,7 +523,7 @@ public class DockingAPI {
         internals.getWrapper(source).setWindow(wrapper.getWindow());
         internals.getWrapper(source).setRoot(internals.getRootPanels().get(wrapper.getWindow()));
 
-        DockingListeners.fireDockedEvent(source);
+        internals.getListeners().fireDockedEvent(source);
 
         appState.persist();
     }
@@ -563,7 +562,7 @@ public class DockingAPI {
             SwingUtilities.invokeLater(() -> {
                 bringToFront(dockable);
 
-                DockingListeners.fireNewFloatingFrameEvent(frame, frame.getRoot(), dockable);
+                internals.getListeners().fireNewFloatingFrameEvent(frame, frame.getRoot(), dockable);
             });
         }
     }
@@ -595,7 +594,7 @@ public class DockingAPI {
         SwingUtilities.invokeLater(() -> {
             bringToFront(dockable);
 
-            DockingListeners.fireNewFloatingFrameEvent(frame, frame.getRoot(), dockable);
+            internals.getListeners().fireNewFloatingFrameEvent(frame, frame.getRoot(), dockable);
         });
     }
 
@@ -724,7 +723,7 @@ public class DockingAPI {
         // can only maximize one panel per root
         if (!dockingState.maximizeRestoreLayout.containsKey(window) && root != null) {
             internals.getWrapper(dockable).setMaximized(true);
-            DockingListeners.fireMaximizeEvent(dockable, true);
+            internals.getListeners().fireMaximizeEvent(dockable, true);
 
             WindowLayout layout = dockingState.getWindowLayout(window);
             layout.setMaximizedDockable(dockable.getPersistentID());
@@ -748,7 +747,7 @@ public class DockingAPI {
         // can only minimize if already maximized
         if (dockingState.maximizeRestoreLayout.containsKey(window)) {
             internals.getWrapper(dockable).setMaximized(false);
-            DockingListeners.fireMaximizeEvent(dockable, false);
+            internals.getListeners().fireMaximizeEvent(dockable, false);
 
             dockingState.restoreWindowLayout(window, dockingState.maximizeRestoreLayout.get(window));
 
@@ -767,7 +766,7 @@ public class DockingAPI {
 
             internals.getWrapper(dockable).setHidden(false);
 
-            DockingListeners.fireAutoShownEvent(dockable);
+            internals.getListeners().fireAutoShownEvent(dockable);
         }
     }
 
@@ -877,8 +876,8 @@ public class DockingAPI {
 
         internalRoot.setDockableHidden(wrapper, location);
 
-        DockingListeners.fireAutoHiddenEvent(dockable);
-        DockingListeners.fireHiddenEvent(dockable);
+        internals.getListeners().fireAutoHiddenEvent(dockable);
+        internals.getListeners().fireHiddenEvent(dockable);
     }
 
     public void autoHideDockable(String persistentID, ToolbarLocation location, Window window) {
@@ -958,7 +957,7 @@ public class DockingAPI {
      * @param listener Listener to add
      */
     public void addMaximizeListener(MaximizeListener listener) {
-        DockingListeners.addMaximizeListener(listener);
+        internals.getListeners().addMaximizeListener(listener);
     }
 
     /**
@@ -967,7 +966,7 @@ public class DockingAPI {
      * @param listener Listener to remove
      */
     public void removeMaximizeListener(MaximizeListener listener) {
-        DockingListeners.removeMaximizeListener(listener);
+        internals.getListeners().removeMaximizeListener(listener);
     }
 
     /**
@@ -976,7 +975,7 @@ public class DockingAPI {
      * @param listener Listener to add
      */
     public void addDockingListener(DockingListener listener) {
-        DockingListeners.addDockingListener(listener);
+        internals.getListeners().addDockingListener(listener);
     }
 
     /**
@@ -985,7 +984,7 @@ public class DockingAPI {
      * @param listener Listener to remove
      */
     public void removeDockingListener(DockingListener listener) {
-        DockingListeners.removeDockingListener(listener);
+        internals.getListeners().removeDockingListener(listener);
     }
 
     /**
@@ -994,7 +993,7 @@ public class DockingAPI {
      * @param listener Listener to add
      */
     public void addNewFloatingFrameListener(NewFloatingFrameListener listener) {
-        DockingListeners.addNewFloatingFrameListener(listener);
+        internals.getListeners().addNewFloatingFrameListener(listener);
     }
 
     /**
@@ -1003,7 +1002,7 @@ public class DockingAPI {
      * @param listener Listener to remove
      */
     public void removeNewFloatingFrameListener(NewFloatingFrameListener listener) {
-        DockingListeners.removeNewFloatingFrameListener(listener);
+        internals.getListeners().removeNewFloatingFrameListener(listener);
     }
 
     /**

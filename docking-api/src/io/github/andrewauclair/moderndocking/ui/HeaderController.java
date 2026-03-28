@@ -26,7 +26,7 @@ import io.github.andrewauclair.moderndocking.api.DockingAPI;
 import io.github.andrewauclair.moderndocking.event.DockingEvent;
 import io.github.andrewauclair.moderndocking.event.DockingListener;
 import io.github.andrewauclair.moderndocking.event.MaximizeListener;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
+import io.github.andrewauclair.moderndocking.internal.DockingInternal;
 
 /**
  * Controller for the header of dockables. Responsible for controlling the state of all buttons on the header.
@@ -63,8 +63,8 @@ public class HeaderController implements MaximizeListener, DockingListener {
 		this.docking = docking;
 		this.model = model;
 
-		DockingListeners.addMaximizeListener(this);
-		DockingListeners.addDockingListener(this);
+		DockingInternal.listeners(docking).addMaximizeListener(this);
+		DockingInternal.listeners(docking).addDockingListener(this);
 	}
 
 	/**
@@ -80,8 +80,8 @@ public class HeaderController implements MaximizeListener, DockingListener {
 	 * Remove the docking listeners that we've added
 	 */
 	public void removeListeners() {
-		DockingListeners.removeMaximizeListener(this);
-		DockingListeners.removeDockingListener(this);
+		DockingInternal.listeners(docking).removeMaximizeListener(this);
+		DockingInternal.listeners(docking).removeDockingListener(this);
 	}
 
 	/**

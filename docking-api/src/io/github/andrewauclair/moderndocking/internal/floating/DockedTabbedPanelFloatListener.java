@@ -28,7 +28,6 @@ import io.github.andrewauclair.moderndocking.internal.DockableWrapper;
 import io.github.andrewauclair.moderndocking.internal.DockedTabbedPanel;
 import io.github.andrewauclair.moderndocking.internal.DockingComponentUtils;
 import io.github.andrewauclair.moderndocking.internal.DockingInternal;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
 import io.github.andrewauclair.moderndocking.internal.FloatingFrame;
 import java.awt.Point;
 import java.awt.Window;
@@ -141,7 +140,7 @@ public class DockedTabbedPanelFloatListener extends FloatListener {
                 final FloatingFrame frame = newFrame;
 
                 SwingUtilities.invokeLater(() -> {
-                    DockingListeners.fireNewFloatingFrameEvent(frame, frame.getRoot());
+                    DockingInternal.listeners(docking).fireNewFloatingFrameEvent(frame, frame.getRoot());
                 });
             }
 

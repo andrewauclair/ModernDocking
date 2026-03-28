@@ -30,7 +30,6 @@ import io.github.andrewauclair.moderndocking.internal.DockableWrapper;
 import io.github.andrewauclair.moderndocking.internal.DockedTabbedPanel;
 import io.github.andrewauclair.moderndocking.internal.DockingComponentUtils;
 import io.github.andrewauclair.moderndocking.internal.DockingInternal;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
 import io.github.andrewauclair.moderndocking.internal.FloatingFrame;
 import io.github.andrewauclair.moderndocking.internal.InternalRootDockingPanel;
 import io.github.andrewauclair.moderndocking.settings.Settings;
@@ -164,7 +163,7 @@ public class DisplayPanelFloatListener extends FloatListener {
                 SwingUtilities.invokeLater(() -> {
                     docking.bringToFront(floatingDockable.getDockable());
 
-                    DockingListeners.fireNewFloatingFrameEvent(newFloatingFrame, newFloatingFrame.getRoot(), floatingDockable.getDockable());
+                    DockingInternal.listeners(docking).fireNewFloatingFrameEvent(newFloatingFrame, newFloatingFrame.getRoot(), floatingDockable.getDockable());
                 });
             }
             else {
@@ -180,7 +179,7 @@ public class DisplayPanelFloatListener extends FloatListener {
             SwingUtilities.invokeLater(() -> {
                 docking.bringToFront(floatingDockable.getDockable());
 
-                DockingListeners.fireNewFloatingFrameEvent(newFloatingFrame, newFloatingFrame.getRoot(), floatingDockable.getDockable());
+                DockingInternal.listeners(docking).fireNewFloatingFrameEvent(newFloatingFrame, newFloatingFrame.getRoot(), floatingDockable.getDockable());
             });
         }
         else {

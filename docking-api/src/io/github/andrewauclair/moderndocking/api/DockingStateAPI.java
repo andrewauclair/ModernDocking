@@ -35,7 +35,6 @@ import io.github.andrewauclair.moderndocking.internal.DockedSplitPanel;
 import io.github.andrewauclair.moderndocking.internal.DockedTabbedPanel;
 import io.github.andrewauclair.moderndocking.internal.DockingComponentUtils;
 import io.github.andrewauclair.moderndocking.internal.DockingInternal;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
 import io.github.andrewauclair.moderndocking.internal.DockingPanel;
 import io.github.andrewauclair.moderndocking.internal.FailedDockable;
 import io.github.andrewauclair.moderndocking.internal.FloatingFrame;
@@ -172,7 +171,7 @@ public class DockingStateAPI {
             restoreWindowLayout(frame, frameLayout);
 
             SwingUtilities.invokeLater(() -> {
-                DockingListeners.fireNewFloatingFrameEvent(frame, frame.getRoot());
+                DockingInternal.listeners(docking).fireNewFloatingFrameEvent(frame, frame.getRoot());
             });
         }
 

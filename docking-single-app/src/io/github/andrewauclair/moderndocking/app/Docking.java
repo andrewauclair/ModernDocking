@@ -29,7 +29,6 @@ import io.github.andrewauclair.moderndocking.event.DockingListener;
 import io.github.andrewauclair.moderndocking.event.MaximizeListener;
 import io.github.andrewauclair.moderndocking.event.NewFloatingFrameListener;
 import io.github.andrewauclair.moderndocking.internal.DockingInternal;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
 import io.github.andrewauclair.moderndocking.layouts.DynamicDockableCreationListener;
 import io.github.andrewauclair.moderndocking.ui.ToolbarLocation;
 import java.awt.Dimension;
@@ -609,7 +608,7 @@ public class Docking {
      * @param listener Listener to add
      */
     public static void addNewFloatingFrameListener(NewFloatingFrameListener listener) {
-        DockingListeners.addNewFloatingFrameListener(listener);
+        instance.addNewFloatingFrameListener(listener);
     }
 
     /**
@@ -618,7 +617,7 @@ public class Docking {
      * @param listener Listener to remove
      */
     public static void removeNewFloatingFrameListener(NewFloatingFrameListener listener) {
-        DockingListeners.removeNewFloatingFrameListener(listener);
+        instance.removeNewFloatingFrameListener(listener);
     }
 
     public static void setUserDynamicDockableCreationListener(DynamicDockableCreationListener listener) {

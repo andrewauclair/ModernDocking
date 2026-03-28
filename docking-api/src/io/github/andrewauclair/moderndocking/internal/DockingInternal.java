@@ -64,6 +64,10 @@ public class DockingInternal {
 
 	private final AppStatePersister appStatePersister;
 
+	private final DockingListeners listeners = new DockingListeners();
+
+	private static final DockingListeners NO_LISTENERS = new DockingListeners();
+
 	private boolean deregistering = false;
 
 	/**
@@ -85,6 +89,27 @@ public class DockingInternal {
 	 */
 	public static DockingInternal get(DockingAPI docking) {
 		return internals.get(docking);
+	}
+
+	/**
+	 * Get the listener manager for this docking instance
+	 *
+	 * @return The listener manager for this instance
+	 */
+	public DockingListeners getListeners() {
+		return listeners;
+	}
+
+	/**
+	 * Get the listener manager for a docking instance. Safe to call after the instance has been
+	 * uninitialized, in which case events go nowhere.
+	 *
+	 * @param docking The docking instance
+	 * @return The listener manager for the instance
+	 */
+	public static DockingListeners listeners(DockingAPI docking) {
+		DockingInternal internal = internals.get(docking);
+		return internal != null ? internal.listeners : NO_LISTENERS;
 	}
 
 	/**
@@ -344,7 +369,7 @@ public class DockingInternal {
 		}
 		wrapper.setWindow(null);
 
-		DockingListeners.fireUndockedEvent(dockable, isTemporary);
+		listeners.fireUndockedEvent(dockable, isTemporary);
 
 		// make sure that can dispose this window, and we're not floating the last dockable in it
 		if (docking.canDisposeWindow(window) && root.isEmpty() && !Floating.isFloating()) {
@@ -367,7 +392,7 @@ public class DockingInternal {
 				.collect(Collectors.toList());
 
 		for (DockableWrapper wrapper : wrappers) {
-			DockingListeners.fireDockedEvent(wrapper.getDockable());
+			listeners.fireDockedEvent(wrapper.getDockable());
 		}
 	}
 
@@ -379,7 +404,7 @@ public class DockingInternal {
 	public static void fireDockedEventForAll(DockingAPI docking) {
 		for (Dockable dockable : DockingInternal.get(docking).getDockables()) {
 			if (docking.isDocked(dockable)) {
-				DockingListeners.fireDockedEvent(dockable);
+				DockingInternal.listeners(docking).fireDockedEvent(dockable);
 			}
 		}
 	}
