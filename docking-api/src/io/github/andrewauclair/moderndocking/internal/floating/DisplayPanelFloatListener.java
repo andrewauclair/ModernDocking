@@ -124,7 +124,7 @@ public class DisplayPanelFloatListener extends FloatListener {
             if (utilsFrame.isOverRootHandle()) {
                 docking.dock(floatingDockable.getDockable(), targetWindow, utilsFrame.rootHandleRegion());
             }
-            else if (utilsFrame.isOverDockableHandle()) {
+            else if (utilsFrame.isOverDockableHandle() && dockableAtPos != null) {
                 docking.dock(floatingDockable.getDockable(), dockableAtPos, utilsFrame.dockableHandle());
             }
             else if (utilsFrame.isOverPinHandle()) {
