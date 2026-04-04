@@ -98,7 +98,7 @@ public class DockedTabbedPanelFloatListener extends FloatListener {
     }
 
     @Override
-    protected boolean dropPanel(FloatUtils utilsFrame, JFrame floatingFrame, Point mousePosOnScreen) {
+    protected boolean dropPanel(FloatUtils utils, JFrame floatingFrame, Point mousePosOnScreen) {
         if (!(floatingFrame instanceof TempFloatingFrame)) {
             return false;
         }
@@ -110,7 +110,7 @@ public class DockedTabbedPanelFloatListener extends FloatListener {
         List<DockableWrapper> dockables = new ArrayList<>(tempFloatingFrame.getDockables());
         Dockable selectedDockable = dockables.get(tempFloatingFrame.getSelectedIndex()).getDockable();
 
-        if (utilsFrame == null) {
+        if (utils == null) {
             for (DockableWrapper dockable : dockables) {
                 // don't allow dockables that are limited to their window to move to another window
                 if (dockable.getDockable().isLimitedToWindow()) {
@@ -154,10 +154,10 @@ public class DockedTabbedPanelFloatListener extends FloatListener {
 
         Window targetWindow = DockingComponentUtils.findRootAtScreenPos(docking, mousePosOnScreen);
         Dockable dockableAtPos = DockingComponentUtils.findDockableAtScreenPos(mousePosOnScreen, targetWindow);
-        DockingRegion region = dockableAtPos == null ? DockingRegion.CENTER : utilsFrame.getDockableRegion(dockableAtPos, null, mousePosOnScreen);
+        DockingRegion region = dockableAtPos == null ? DockingRegion.CENTER : utils.getDockableRegion(dockableAtPos, null, mousePosOnScreen);
 
-        if (utilsFrame.isOverDockableHandle()) {
-            region = utilsFrame.dockableHandle();
+        if (utils.isOverDockableHandle()) {
+            region = utils.dockableHandle();
         }
 
         for (DockableWrapper dockable : dockables) {
@@ -167,8 +167,8 @@ public class DockedTabbedPanelFloatListener extends FloatListener {
             }
 
             if (first) {
-                if (utilsFrame.isOverRootHandle()) {
-                    docking.dock(dockable.getDockable(), targetWindow, utilsFrame.rootHandleRegion());
+                if (utils.isOverRootHandle()) {
+                    docking.dock(dockable.getDockable(), targetWindow, utils.rootHandleRegion());
                 }
                 else if (dockableAtPos != null) {
                     docking.dock(dockable.getDockable(), dockableAtPos, region);

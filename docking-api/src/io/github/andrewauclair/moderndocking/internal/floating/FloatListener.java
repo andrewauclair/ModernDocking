@@ -246,7 +246,7 @@ public abstract class FloatListener extends DragSourceAdapter implements DragSou
 
 			currentUtilWindow = frame;
 
-			currentUtils = Floating.frameForWindow(currentUtilWindow);
+			currentUtils = Floating.utilsForWindow(currentUtilWindow);
 
 			if (currentUtils != null) {
 				currentUtils.activate(this, floatingFrame, dragSource, mousePosOnScreen);

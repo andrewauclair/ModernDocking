@@ -63,6 +63,8 @@ public class DockingAnchorPanelNode implements DockingLayoutNode {
         return null;
     }
 
+    // does not match DockingAnchorPanel on purpose. The below approach (supporting region) allows for more flexibility
+    // when building layouts
     @Override
     public void dock(String persistentID, DockingRegion region, double dividerProportion) {
         Dockable newDockable = DockingInternal.get(docking).getDockable(persistentID);
@@ -80,7 +82,8 @@ public class DockingAnchorPanelNode implements DockingLayoutNode {
             if (orientation == JSplitPane.HORIZONTAL_SPLIT) {
                 left = region == DockingRegion.EAST ? this : new DockingTabPanelNode(docking, persistentID, "", "", newTitleText, newTabText);
                 right = region == DockingRegion.EAST ? new DockingTabPanelNode(docking, persistentID, "", "", newTitleText, newTabText) : this;
-            } else {
+            }
+            else {
                 left = region == DockingRegion.SOUTH ? this : new DockingTabPanelNode(docking, persistentID, "", "", newTitleText, newTabText);
                 right = region == DockingRegion.SOUTH ? new DockingTabPanelNode(docking, persistentID, "", "", newTitleText, newTabText) : this;
             }
@@ -88,7 +91,8 @@ public class DockingAnchorPanelNode implements DockingLayoutNode {
             if (orientation == JSplitPane.HORIZONTAL_SPLIT) {
                 left = region == DockingRegion.EAST ? this : new DockingSimplePanelNode(docking, persistentID, newClassName, "", newTitleText, newTabText);
                 right = region == DockingRegion.EAST ? new DockingSimplePanelNode(docking, persistentID, newClassName, "", newTitleText, newTabText) : this;
-            } else {
+            }
+            else {
                 left = region == DockingRegion.SOUTH ? this : new DockingSimplePanelNode(docking, persistentID, newClassName, "", newTitleText, newTabText);
                 right = region == DockingRegion.SOUTH ? new DockingSimplePanelNode(docking, persistentID, newClassName, "", newTitleText, newTabText) : this;
             }

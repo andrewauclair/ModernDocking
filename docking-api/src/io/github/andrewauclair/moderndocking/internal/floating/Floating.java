@@ -34,7 +34,7 @@ import javax.swing.SwingUtilities;
  * Small utility class for floating feature
  */
 public class Floating {
-    private static final Map<Window, FloatUtils> utilFrames = new HashMap<>();
+    private static final Map<Window, FloatUtils> utils = new HashMap<>();
     private static boolean isFloating = false;
     private static boolean isFloatingTabbedPane = false;
 
@@ -58,14 +58,13 @@ public class Floating {
             TransparencyProbe.isTransparencySupported();
             SwingUtilities.invokeLater(() -> {
                 FloatUtils utils;
-                if ((DockingSettings.isUseLayeredPaneOverlay() || !TransparencyProbe.isTransparencySupported())
-                        && window instanceof JFrame) {
+                if (window instanceof JFrame && (DockingSettings.isUseLayeredPaneOverlay() || !TransparencyProbe.isTransparencySupported())) {
                     utils = new FloatUtilsLayer(docking, (JFrame) window, root);
                 }
                 else {
                     utils = new FloatUtilsFrame(docking, window, root);
                 }
-                utilFrames.put(window, utils);
+                Floating.utils.put(window, utils);
             });
         }, "transparency-probe");
         probeThread.setDaemon(true);
@@ -78,7 +77,7 @@ public class Floating {
      * @param window The window to deregister
      */
     public static void deregisterDockingWindow(Window window) {
-        FloatUtils utils = utilFrames.remove(window);
+        FloatUtils utils = Floating.utils.remove(window);
         if (utils != null) {
             utils.dispose();
         }
@@ -91,8 +90,8 @@ public class Floating {
      *
      * @return Utility frame or null
      */
-    public static FloatUtils frameForWindow(Window window) {
-        return utilFrames.get(window);
+    public static FloatUtils utilsForWindow(Window window) {
+        return utils.get(window);
     }
 
     /**

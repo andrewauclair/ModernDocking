@@ -501,7 +501,6 @@ public class FloatUtilsFrame extends JFrame implements FloatUtils, DragSourceMot
 
     @Override
     public void windowActivated(WindowEvent e) {
-//        System.out.println("windowActivated " + ((JFrame) e.getWindow()).getTitle());
         windowStack.remove(e.getWindow());
         windowStack.add(e.getWindow());
 
@@ -513,26 +512,21 @@ public class FloatUtilsFrame extends JFrame implements FloatUtils, DragSourceMot
         if (windowStack.size() == 3 && windowStack.get(0) == referenceDockingWindow &&
             windowStack.get(1) == floatingFrame && windowStack.get(2) == this) {
             // perfect
-//            System.out.println("Windows are in proper order 1");
         }
         else if (windowStack.size() == 2 && windowStack.get(0) == referenceDockingWindow &&
             windowStack.get(1) == this) {
             // perfect
-//            System.out.println("Windows are in proper order 2");
         }
         else if (windowStack.get(0) != referenceDockingWindow) {
             // reference window isn't at the bottom, figure out which frame is out of order
             if (windowStack.get(0) == floatingFrame) {
-//                System.out.println("first frame is floating frame, bring to front");
                 SwingUtilities.invokeLater(floatingFrame::toFront);
             }
             else if (windowStack.get(0) == this) {
-//                System.out.println("First frame is utils frame, bring to front");
                 SwingUtilities.invokeLater(this::toFront);
             }
         }
         else if (windowStack.size() > 1 && windowStack.get(1) != floatingFrame) {
-//            System.out.println("Second frame is not floating frame, bring utils to front");
             SwingUtilities.invokeLater(this::toFront);
         }
     }

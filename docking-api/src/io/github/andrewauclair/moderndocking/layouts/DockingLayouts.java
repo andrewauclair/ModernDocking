@@ -220,8 +220,7 @@ public class DockingLayouts {
 		for (DockingPanel child : panel.getChildren()) {
 			childNodes.add(panelToNode(docking, child));
 		}
-		return new DockingSplitPanelNode(docking, childNodes, panel.getOrientation(),
-				panel.getDividerPositions(), panel.getAnchor());
+		return new DockingSplitPanelNode(docking, childNodes, panel.getOrientation(), panel.getDividerPositions(), panel.getAnchor());
 	}
 
 	private static DockingLayoutNode tabbedPanelToNode(DockingAPI docking, DockedTabbedPanel panel) {

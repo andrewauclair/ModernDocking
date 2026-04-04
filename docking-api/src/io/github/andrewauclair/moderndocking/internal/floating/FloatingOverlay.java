@@ -60,7 +60,7 @@ public class FloatingOverlay {
     private Rectangle targetTab = null;
 
     private final DockingAPI docking;
-    private final Component coordinateRoot;
+    private final Component container;
 
     private Point prevLocation = location;
     private Dimension prevSize = size;
@@ -69,11 +69,11 @@ public class FloatingOverlay {
      * Create a new overlay.
      *
      * @param docking        The docking instance this overlay belongs to
-     * @param coordinateRoot The component that overlay coordinates are relative to
+     * @param container The component that overlay coordinates are relative to
      */
-    public FloatingOverlay(DockingAPI docking, Component coordinateRoot) {
+    public FloatingOverlay(DockingAPI docking, Component container) {
         this.docking = docking;
-        this.coordinateRoot = coordinateRoot;
+        this.container = container;
     }
 
     /**
@@ -108,7 +108,7 @@ public class FloatingOverlay {
         Point point = rootPanel.getLocation();
         Dimension size = rootPanel.getSize();
 
-        point = SwingUtilities.convertPoint(rootPanel.getParent(), point, coordinateRoot);
+        point = SwingUtilities.convertPoint(rootPanel.getParent(), point, container);
 
         final double DROP_SIZE = 4;
 
@@ -165,7 +165,7 @@ public class FloatingOverlay {
         Point point = component.getLocation();
         Dimension size = component.getSize();
 
-        point = SwingUtilities.convertPoint(component.getParent(), point, coordinateRoot);
+        point = SwingUtilities.convertPoint(component.getParent(), point, container);
 
         final double DROP_SIZE = 2;
 
@@ -210,7 +210,7 @@ public class FloatingOverlay {
 
         location = componentAt.getLocation();
         SwingUtilities.convertPointToScreen(location, tabbedPane);
-        SwingUtilities.convertPointFromScreen(location, coordinateRoot);
+        SwingUtilities.convertPointFromScreen(location, container);
 
         size = componentAt.getSize();
 
@@ -221,7 +221,7 @@ public class FloatingOverlay {
 
             Point p = new Point(targetTab.x, targetTab.y);
             SwingUtilities.convertPointToScreen(p, tabbedPane);
-            SwingUtilities.convertPointFromScreen(p, coordinateRoot);
+            SwingUtilities.convertPointFromScreen(p, container);
 
             targetTab.x = p.x;
             targetTab.y = p.y;
@@ -243,7 +243,7 @@ public class FloatingOverlay {
                 targetTab.width = Math.abs((tabPoint.x + tabbedPane.getWidth()) - (boundsPoint.x + targetTab.width));
             }
 
-            SwingUtilities.convertPointFromScreen(boundsPoint, coordinateRoot);
+            SwingUtilities.convertPointFromScreen(boundsPoint, container);
 
             targetTab.x = boundsPoint.x + widthToAdd;
             targetTab.y = boundsPoint.y;
@@ -272,12 +272,12 @@ public class FloatingOverlay {
         JComponent component = DockingInternal.get(docking).getWrapper(targetDockable).getDisplayPanel();
 
         Point framePoint = new Point(mousePosOnScreen);
-        SwingUtilities.convertPointFromScreen(framePoint, coordinateRoot);
+        SwingUtilities.convertPointFromScreen(framePoint, container);
 
         Point point = (component).getLocation();
         Dimension size = component.getSize();
 
-        point = SwingUtilities.convertPoint(component.getParent(), point, coordinateRoot);
+        point = SwingUtilities.convertPoint(component.getParent(), point, container);
 
         double horizontalPct = (framePoint.x - point.x) / (double) size.width;
         double verticalPct = (framePoint.y - point.y) / (double) size.height;

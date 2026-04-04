@@ -47,26 +47,26 @@ public class DockableHandles {
     private final DockingHandle dockableNorth = new DockingHandle(DockingRegion.NORTH, false);
     private final DockingHandle dockableEast = new DockingHandle(DockingRegion.EAST, false);
     private final DockingHandle dockableSouth = new DockingHandle(DockingRegion.SOUTH, false);
-    private final Container coordinateRoot;
+    private final Container container;
     private final Dockable targetDockable;
     private final Dockable floatingDockable;
 
     /**
      * Create a new instance for the coordinate root and target dockable
      *
-     * @param coordinateRoot The container that handles are added to and coordinates are relative to
+     * @param container The container that handles are added to and coordinates are relative to
      * @param targetDockable The target dockable the mouse is over
      */
-    public DockableHandles(Container coordinateRoot, Dockable targetDockable) {
-        this.coordinateRoot = coordinateRoot;
+    public DockableHandles(Container container, Dockable targetDockable) {
+        this.container = container;
         this.targetDockable = targetDockable;
         this.floatingDockable = null;
 
-        setupHandle(coordinateRoot, dockableCenter);
-        setupHandle(coordinateRoot, dockableWest);
-        setupHandle(coordinateRoot, dockableNorth);
-        setupHandle(coordinateRoot, dockableEast);
-        setupHandle(coordinateRoot, dockableSouth);
+        setupHandle(dockableCenter);
+        setupHandle(dockableWest);
+        setupHandle(dockableNorth);
+        setupHandle(dockableEast);
+        setupHandle(dockableSouth);
 
         setDockableHandleLocations();
     }
@@ -74,20 +74,20 @@ public class DockableHandles {
     /**
      * Create a new instance for the coordinate root and target dockable
      *
-     * @param coordinateRoot   The container that handles are added to and coordinates are relative to
-     * @param targetDockable   The target dockable the mouse is over
+     * @param container   The container that handles are added to and coordinates are relative to
+     * @param targetDockable The target dockable the mouse is over
      * @param floatingDockable The dockable being floated
      */
-    public DockableHandles(Container coordinateRoot, Dockable targetDockable, Dockable floatingDockable) {
-        this.coordinateRoot = coordinateRoot;
+    public DockableHandles(Container container, Dockable targetDockable, Dockable floatingDockable) {
+        this.container = container;
         this.targetDockable = targetDockable;
         this.floatingDockable = floatingDockable;
 
-        setupHandle(coordinateRoot, dockableCenter);
-        setupHandle(coordinateRoot, dockableWest);
-        setupHandle(coordinateRoot, dockableNorth);
-        setupHandle(coordinateRoot, dockableEast);
-        setupHandle(coordinateRoot, dockableSouth);
+        setupHandle(dockableCenter);
+        setupHandle(dockableWest);
+        setupHandle(dockableNorth);
+        setupHandle(dockableEast);
+        setupHandle(dockableSouth);
 
         setDockableHandleLocations();
     }
@@ -99,7 +99,7 @@ public class DockableHandles {
      */
     public void mouseMoved(Point mousePosOnScreen) {
         Point framePoint = new Point(mousePosOnScreen);
-        SwingUtilities.convertPointFromScreen(framePoint, coordinateRoot);
+        SwingUtilities.convertPointFromScreen(framePoint, container);
 
         dockableCenter.mouseMoved(framePoint);
         dockableWest.mouseMoved(framePoint);
@@ -108,9 +108,9 @@ public class DockableHandles {
         dockableSouth.mouseMoved(framePoint);
     }
 
-    private void setupHandle(Container coordinateRoot, DockingHandle label) {
+    private void setupHandle(DockingHandle label) {
         label.setVisible(false);
-        coordinateRoot.add(label);
+        container.add(label);
     }
 
     private void setDockableHandleLocations() {
@@ -162,7 +162,7 @@ public class DockableHandles {
             location.y -= (int) (HANDLE_ICON_SIZE * (1.75/2));
 
             SwingUtilities.convertPointToScreen(location, ((Component) targetDockable).getParent());
-            SwingUtilities.convertPointFromScreen(location, coordinateRoot);
+            SwingUtilities.convertPointFromScreen(location, container);
 
             setLocation(dockableCenter, location.x, location.y);
             setLocation(dockableWest, location.x - handleSpacing(dockableWest), location.y);
