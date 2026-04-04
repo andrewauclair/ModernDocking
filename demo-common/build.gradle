@@ -12,9 +12,13 @@ sourceSets.main.java.srcDirs = ['src']
 sourceSets.main.resources.srcDirs = ['resources']
 
 dependencies {
-    implementation project(':docking-api')
-    implementation project(':docking-ui')
-
+    if (project.hasProperty("useMavenVersion")) {
+        implementation 'io.github.andrewauclair:modern-docking-ui:' + version
+    }
+    else {
+        implementation project(':docking-ui')
+    }
+    
     implementation 'com.formdev:flatlaf:' + flatLafVersion
     implementation 'com.formdev:flatlaf-extras:' + flatLafVersion
     implementation 'com.formdev:flatlaf-intellij-themes:' + flatLafVersion

@@ -17,11 +17,9 @@ dependencies {
     implementation project(':demo-common')
 
     if (project.hasProperty("useMavenVersion")) {
-        implementation 'io.github.andrewauclair:modern-docking-ui:' + version
         implementation 'io.github.andrewauclair:modern-docking-multi-app:' + version
     }
     else {
-        implementation project(':docking-ui')
         implementation project(':docking-multi-app')
     }
 
