@@ -36,7 +36,7 @@ public class DockableRegistrationFailureException extends RuntimeException {
 	 * @param persistentID The persistentID of dockable that failed to register
 	 */
 	public DockableRegistrationFailureException(String persistentID) {
-		super("Dockable with Persistent ID " + persistentID + " has not been registered.");
+		super("Dockable with Persistent ID " + persistentID + " has already been registered.");
 		this.persistentID = persistentID;
 	}
 
