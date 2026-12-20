@@ -8,7 +8,9 @@
 # You can also reference a tag or branch, but the action may change without warning.
 
 name: Build
-on: push
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -24,5 +26,7 @@ jobs:
         uses: gradle/actions/wrapper-validation@v4
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-read-only: false
       - name: Build
         run: ./gradlew build
