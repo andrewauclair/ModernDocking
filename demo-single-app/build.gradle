@@ -1,7 +1,6 @@
 plugins {
     id 'java'
     id 'idea'
-    id "com.github.ben-manes.versions" version "0.52.0"
 }
 
 java {
@@ -25,8 +24,6 @@ dependencies {
 
     implementation 'com.formdev:flatlaf:' + flatLafVersion
     implementation 'com.formdev:flatlaf-intellij-themes:' + flatLafVersion
-
-    implementation 'com.ardikars.pcap:pcap-jdk7:1.5.3'
 
     implementation 'info.picocli:picocli:4.7.7'
 
