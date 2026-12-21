@@ -4,8 +4,8 @@ User Facing Features
 
 
 Users of your application will interact with several UI components provided by Modern Docking.
-The framework is built around using Java Swing's ``JTabbedPane`` and ``JSplitPane`` to provide the docking layouts.
-The positioning of the applications dockable components within these ``JTabbedPane``s and ``JSplitPane``s is done by dragging the dockables.
+The framework is built around tabbed panes and split panels to provide the docking layouts.
+The positioning of the applications dockable components within these tabs and splits is done by dragging the dockables.
 When the dockable is being dragged it will float above the window of the application and show Docking Handles and Docking Regions.
 Docking Handles allow the user to place the dockable precisely where they want it and Docking Regions provide extra visual feedback of this action.
 Docking Regions are also a quick way to "snap" dockables into place without needing to precisely drag to a Docking Handle.
@@ -35,7 +35,11 @@ The root also has North, South, East and West handles to dock the dockable direc
 Adjusting Split
 -----------------------------
 
-Splits can be adjusted and perform continuous layout. Double-clicking the split will return it to 50-50 split for the 2 sides.
+Splits can be adjusted and perform continuous layout. Dragging a divider only resizes the two panels on either side of it,
+and it stops when either panel reaches its minimum size. Double-clicking a divider gives the two panels beside it equal space.
+
+Splits stay flat. Docking a dockable beside one that is already in a row or column adds it to that row or column, so every
+divider can be moved on its own. Docking takes space only from the dockable that was docked beside, and undocking gives it back.
 
 
 .. image:: images/adjusting_split.gif
