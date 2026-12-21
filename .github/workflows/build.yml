@@ -30,4 +30,5 @@ jobs:
           cache-provider: basic
           cache-read-only: false
       - name: Build
-        run: ./gradlew build
+        # xvfb-run gives the Swing tests a display
+        run: xvfb-run --auto-servernum ./gradlew build
