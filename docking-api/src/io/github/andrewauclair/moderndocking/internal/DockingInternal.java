@@ -448,10 +448,9 @@ public class DockingInternal {
 			}
 		}
 		else if (panel instanceof DockedSplitPanel) {
-			DockedSplitPanel splitPanel = (DockedSplitPanel) panel;
-
-			updateLAF(splitPanel.getLeft());
-			updateLAF(splitPanel.getRight());
+			for (DockingPanel child : panel.getChildren()) {
+				updateLAF(child);
+			}
 		}
 		if (panel != null) {
 			SwingUtilities.updateComponentTreeUI(panel);

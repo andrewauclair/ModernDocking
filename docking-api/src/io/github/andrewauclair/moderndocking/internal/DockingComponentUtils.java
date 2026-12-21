@@ -58,6 +58,7 @@ public class DockingComponentUtils {
 			}
 			else if (component instanceof DockedSplitPanel) {
 				((DockedSplitPanel) component).setAnchor("");
+				clearAnchors((Container) component);
 			}
 			else if (component instanceof DockedTabbedPanel) {
 				((DockedTabbedPanel) component).setAnchor("");
