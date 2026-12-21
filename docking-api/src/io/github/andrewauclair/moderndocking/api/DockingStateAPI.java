@@ -249,7 +249,11 @@ public class DockingStateAPI {
             root.hideHiddenPanels();
             wrapper.setHidden(true);
 
-            root.setSlidePosition(wrapper.getDockable(), (int) (layout.slidePosition(id) * window.getWidth()));
+            // a slide position of 0 means the panel was never opened, keep the default size
+            double slidePosition = layout.slidePosition(id);
+            if (slidePosition > 0) {
+                root.setSlidePosition(wrapper.getDockable(), (int) (slidePosition * window.getWidth()));
+            }
         }
 
         for (String id : layout.getEastAutoHideToolbarIDs()) {
@@ -258,7 +262,11 @@ public class DockingStateAPI {
             root.hideHiddenPanels();
             wrapper.setHidden(true);
 
-            root.setSlidePosition(wrapper.getDockable(), (int) (layout.slidePosition(id) * window.getWidth()));
+            // a slide position of 0 means the panel was never opened, keep the default size
+            double slidePosition = layout.slidePosition(id);
+            if (slidePosition > 0) {
+                root.setSlidePosition(wrapper.getDockable(), (int) (slidePosition * window.getWidth()));
+            }
         }
 
         for (String id : layout.getSouthAutoHideToolbarIDs()) {
@@ -267,7 +275,11 @@ public class DockingStateAPI {
             root.hideHiddenPanels();
             wrapper.setHidden(true);
 
-            root.setSlidePosition(wrapper.getDockable(), (int) (layout.slidePosition(id) * window.getHeight()));
+            // a slide position of 0 means the panel was never opened, keep the default size
+            double slidePosition = layout.slidePosition(id);
+            if (slidePosition > 0) {
+                root.setSlidePosition(wrapper.getDockable(), (int) (slidePosition * window.getHeight()));
+            }
         }
 
         if (layout.getMaximizedDockable() != null) {
