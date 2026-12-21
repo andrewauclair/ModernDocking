@@ -75,12 +75,12 @@ Bring to Front
 Display
 -------
 
-    This method is a combination of ``dock`` and ``bringToFront``. If the dockable is not docked it will be docked and then brought to the front</p>
+    This method is a combination of ``dock`` and ``bringToFront``. If the dockable is not docked it will be docked and then brought to the front
 
 .. code-block:: java
 
-    display(Dockable dockable)</code>
-    display(String persistentID)</code>
+    display(Dockable dockable)
+    display(String persistentID)
 
 isDocked
 --------
