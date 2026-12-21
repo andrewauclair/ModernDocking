@@ -391,7 +391,8 @@ public class Docking {
     }
 
     /**
-     * bring the specified dockable to the front if it is in a tabbed panel
+     * bring the specified dockable to the front. Selects its tab if it is in a tabbed panel and shows it if it is
+     * auto-hidden.
      *
      * @param dockable Dockable to bring to the front
      */

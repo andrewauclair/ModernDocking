@@ -608,17 +608,26 @@ public class DockingAPI {
     }
 
     /**
-     * bring the specified dockable to the front if it is in a tabbed panel
+     * bring the specified dockable to the front. Selects its tab if it is in a tabbed panel and shows it if it is
+     * auto-hidden.
      *
      * @param dockable Dockable to bring to the front
      */
     public void bringToFront(Dockable dockable) {
-        if (!isDocked(dockable)) {
+        DockableWrapper wrapper = internals.getWrapper(dockable);
+
+        if (wrapper.isHidden()) {
+            InternalRootDockingPanel root = DockingComponentUtils.rootForWindow(this, wrapper.getWindow());
+
+            if (root != null) {
+                root.showHiddenDockable(wrapper);
+            }
+        }
+        else if (!isDocked(dockable)) {
             throw new NotDockedException("Unable to bring dockable to the front ", dockable);
         }
-
-        if (internals.getWrapper(dockable).getParent() instanceof DockedTabbedPanel) {
-            DockedTabbedPanel tabbedPanel = (DockedTabbedPanel) internals.getWrapper(dockable).getParent();
+        else if (wrapper.getParent() instanceof DockedTabbedPanel) {
+            DockedTabbedPanel tabbedPanel = (DockedTabbedPanel) wrapper.getParent();
             tabbedPanel.bringToFront(dockable);
         }
     }
@@ -902,7 +911,7 @@ public class DockingAPI {
      * @param dockable The dockable to display
      */
     public void display(Dockable dockable) {
-        if (isDocked(dockable)) {
+        if (isDocked(dockable) || isHidden(dockable)) {
             bringToFront(dockable);
         }
         else {

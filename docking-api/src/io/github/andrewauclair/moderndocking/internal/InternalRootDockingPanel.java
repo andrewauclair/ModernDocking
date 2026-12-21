@@ -294,6 +294,19 @@ public class InternalRootDockingPanel extends DockingPanel implements DockableTo
     }
 
     /**
+     * Display the auto-hide panel of an auto-hidden dockable
+     *
+     * @param wrapper The auto-hidden dockable to display
+     */
+    public void showHiddenDockable(DockableWrapper wrapper) {
+        for (DockableToolbar toolbar : new DockableToolbar[] { southToolbar, westToolbar, eastToolbar }) {
+            if (toolbar != null && toolbar.showDockable(wrapper)) {
+                return;
+            }
+        }
+    }
+
+    /**
      * Get a list of the unpinned dockables on the specified toolbar
      *
      * @param location Toolbar location

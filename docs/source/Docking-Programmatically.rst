@@ -70,7 +70,7 @@ Bring to Front
     void bringToFront(Dockable dockable)
     void bringToFront(String persistentID)
 
-    Brings the dockable to the front if it is not showing. If the dockable is in a tab group it will be made the active tab. If the dockable is hidden due to the Auto Hide feature, then it will be shown. Finally, the frame containing the dockable will be brought to the front with the ``JFrame::toFront`` function.
+    Brings the dockable to the front if it is not showing. If the dockable is in a tab group it will be made the active tab. If the dockable is hidden due to the Auto Hide feature, then it will be shown.
 
 Display
 -------

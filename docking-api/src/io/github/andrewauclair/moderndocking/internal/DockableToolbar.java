@@ -210,6 +210,23 @@ public class DockableToolbar extends JPanel implements ComponentListener {
 	}
 
 	/**
+	 * Display the auto-hide panel of a dockable on this toolbar, as if its button was clicked
+	 *
+	 * @param dockable Dockable to display
+	 * @return True if the dockable is on this toolbar
+	 */
+	public boolean showDockable(DockableWrapper dockable) {
+		for (Entry entry : dockables) {
+			if (entry.dockable == dockable) {
+				entry.button.setSelected(true);
+				updateButtons();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Add a new dockable to this toolbar
 	 *
 	 * @param dockable Dockable to add
