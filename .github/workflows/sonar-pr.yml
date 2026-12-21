@@ -1,17 +1,22 @@
 name: SonarCloud Analysis (PR)
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [ main ]
+
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   sonar:
+    # Secrets are only available to PRs from branches in this repository.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
       - name: Set up JDK 17
