@@ -42,7 +42,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.swing.JSplitPane;
 
 /**
  * Manage storage, persistence and restoration of application layouts
@@ -217,17 +216,43 @@ public class DockingLayouts {
 	}
 
 	private static DockingLayoutNode splitPanelToNode(DockingAPI docking, DockedSplitPanel panel) {
-		JSplitPane splitPane = panel.getSplitPane();
+		return splitChildrenToNode(docking, panel, 0);
+	}
 
-		int orientation = splitPane.getOrientation();
-		int height = splitPane.getHeight();
-		int dividerSize = splitPane.getDividerSize();
-		int dividerLocation = splitPane.getDividerLocation();
-		int width = splitPane.getWidth();
-		double dividerProportion = orientation == JSplitPane.VERTICAL_SPLIT ? dividerLocation / (float) (height - dividerSize) :
-				dividerLocation / (float) (width - dividerSize);
+	/**
+	 * Layouts store splits with two children. A split panel with more children is stored as a chain: the first child,
+	 * then a split holding the rest. The proportions come from the panel weights, so saving doesn't depend on the
+	 * panel being on screen. Restoring a layout flattens the chain back into a single split panel.
+	 *
+	 * @param docking The docking instance
+	 * @param panel The split panel to save
+	 * @param first Index of the first child to include
+	 * @return Layout node holding the children of the split from first to the end
+	 */
+	private static DockingLayoutNode splitChildrenToNode(DockingAPI docking, DockedSplitPanel panel, int first) {
+		List<DockingPanel> children = panel.getChildren();
+		List<Double> weights = panel.getWeights();
 
-		return new DockingSplitPanelNode(docking, panelToNode(docking, panel.getLeft()), panelToNode(docking, panel.getRight()), splitPane.getOrientation(), dividerProportion, panel.getAnchor());
+		if (first == children.size() - 1) {
+			return panelToNode(docking, children.get(first));
+		}
+
+		double remainingWeight = 0;
+
+		for (int i = first; i < weights.size(); i++) {
+			remainingWeight += weights.get(i);
+		}
+
+		double proportion = 0.5;
+
+		if (remainingWeight > 0) {
+			proportion = weights.get(first) / remainingWeight;
+		}
+
+		DockingLayoutNode firstNode = panelToNode(docking, children.get(first));
+		DockingLayoutNode restNode = splitChildrenToNode(docking, panel, first + 1);
+
+		return new DockingSplitPanelNode(docking, firstNode, restNode, panel.getOrientation(), proportion, panel.getAnchor());
 	}
 
 	private static DockingLayoutNode tabbedPanelToNode(DockingAPI docking, DockedTabbedPanel panel) {

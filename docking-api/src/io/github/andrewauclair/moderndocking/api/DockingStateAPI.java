@@ -53,23 +53,16 @@ import io.github.andrewauclair.moderndocking.settings.Settings;
 import io.github.andrewauclair.moderndocking.ui.ToolbarLocation;
 
 import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.HierarchyEvent;
-import java.awt.event.HierarchyListener;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JFrame;
-import javax.swing.JSplitPane;
 import javax.swing.SwingUtilities;
 
 /**
@@ -241,8 +234,6 @@ public class DockingStateAPI {
         // undock and destroy any failed dockables
         undockFailedComponents(docking, root);
 
-        restoreProperSplitLocations(root.getRootPanel());
-
         for (String id : layout.getWestAutoHideToolbarIDs()) {
             DockableWrapper wrapper = DockingInternal.get(docking).getWrapper(getDockable(docking, id));
             root.setDockableHidden(wrapper, ToolbarLocation.WEST);
@@ -287,18 +278,6 @@ public class DockingStateAPI {
         }
     }
 
-    private void findSplitPanels(Container container, List<DockedSplitPanel> panels) {
-        for (Component component : container.getComponents()) {
-            if (component instanceof DockedSplitPanel) {
-                panels.add((DockedSplitPanel) component);
-            }
-
-            if (component instanceof Container) {
-                findSplitPanels((Container) component, panels);
-            }
-        }
-    }
-
     /**
      * Restore the layout of a single window, preserving the current size and position of the window
      *
@@ -338,14 +317,43 @@ public class DockingStateAPI {
     }
 
     private DockedSplitPanel restoreSplit(DockingAPI docking, DockingSplitPanelNode node, Window window) {
-        DockedSplitPanel panel = new DockedSplitPanel(docking, window, "");
+        DockedSplitPanel panel = new DockedSplitPanel(docking, window, "", node.getOrientation());
 
-        panel.setLeft(restoreLayout(docking, node.getLeft(), window));
-        panel.setRight(restoreLayout(docking, node.getRight(), window));
-        panel.setOrientation(node.getOrientation());
-        panel.setDividerLocation(node.getDividerProportion());
+        addSplitChildren(docking, panel, node, 1.0, window);
 
         return panel;
+    }
+
+    /**
+     * Layouts store splits with two children. Nested splits that run the same direction as the panel are flattened
+     * into it, each child getting its share of the parent node's weight.
+     *
+     * @param docking The docking instance
+     * @param panel The split panel being restored
+     * @param node The split node to take children from
+     * @param weight The weight of the space the node covers
+     * @param window The window being restored
+     */
+    private void addSplitChildren(DockingAPI docking, DockedSplitPanel panel, DockingSplitPanelNode node, double weight, Window window) {
+        double proportion = Math.max(0.0, Math.min(1.0, node.getDividerProportion()));
+        double leftWeight = weight * proportion;
+        double rightWeight = weight - leftWeight;
+
+        addSplitChild(docking, panel, node.getLeft(), leftWeight, window);
+        addSplitChild(docking, panel, node.getRight(), rightWeight, window);
+    }
+
+    private void addSplitChild(DockingAPI docking, DockedSplitPanel panel, DockingLayoutNode child, double weight, Window window) {
+        if (child instanceof DockingSplitPanelNode && ((DockingSplitPanelNode) child).getOrientation() == panel.getOrientation()) {
+            addSplitChildren(docking, panel, (DockingSplitPanelNode) child, weight, window);
+            return;
+        }
+
+        DockingPanel restored = restoreLayout(docking, child, window);
+
+        if (restored != null) {
+            panel.addChild(restored, weight);
+        }
     }
 
     private DockingPanel restoreTabbed(DockingAPI docking, DockingTabPanelNode node, Window window) {
@@ -521,100 +529,6 @@ public class DockingStateAPI {
             } else if (component instanceof Container) {
                 undockFailedComponents(docking, (Container) component);
             }
-        }
-    }
-
-    private void restoreProperSplitLocations(RootDockingPanelAPI root) {
-        SwingUtilities.invokeLater(() -> {
-            // find all the splits and restore their divider locations from the bottom up
-            List<DockedSplitPanel> splitPanels = new ArrayList<>();
-
-            // find all the splits recursively. Pushing new splits onto the front of the deque. this forces the deepest
-            // splits to be adjusted last, keeping their position proper.
-            findSplitPanels(root, splitPanels);
-
-            List<JSplitPane> splits = new ArrayList<>();
-            List<Double> proportions = new ArrayList<>();
-
-            // loop through and restore split proportions, bottom up
-            for (DockedSplitPanel splitPanel : splitPanels) {
-                splits.add(splitPanel.getSplitPane());
-                proportions.add(splitPanel.getLastRequestedDividerProportion());
-            }
-            restoreSplits(splits, proportions);
-        });
-    }
-
-    private void restoreSplits(List<JSplitPane> splits, List<Double> proportions) {
-        if (splits.size() != proportions.size()) {
-            return;
-        }
-        if (splits.isEmpty()) {
-            return;
-        }
-
-        JSplitPane splitPane = splits.get(0);
-        double proportion = proportions.get(0);
-
-        splits.remove(0);
-        proportions.remove(0);
-
-        restoreSplit(splitPane, proportion, splits, proportions);
-    }
-
-	/**
-	 * Restore all splits in the window, starting with the outer most splits and working our way in. Only moving to the next when the previous
-	 * has been completely set.
-	 *
-	 * @param splitPane The current splitpane we're setting
-	 * @param proportion The proportion of the splitpane
-	 * @param splits The list of splitpanes left
-	 * @param proportions The list of proportions for the remaining splitpanes
-	 */
-    private void restoreSplit(JSplitPane splitPane, double proportion, List<JSplitPane> splits, List<Double> proportions) {
-        // calling setDividerLocation on a JSplitPane that isn't visible does nothing, so we need to check if it is showing first
-        if (splitPane.isShowing()) {
-            if (splitPane.getWidth() > 0 && splitPane.getHeight() > 0) {
-                splitPane.setDividerLocation(proportion);
-
-                if (!splits.isEmpty()) {
-                    SwingUtilities.invokeLater(() -> {
-                        JSplitPane nextSplit = splits.get(0);
-                        double nextProportion = proportions.get(0);
-
-                        splits.remove(0);
-                        proportions.remove(0);
-
-                        restoreSplit(nextSplit, nextProportion, splits, proportions);
-                    });
-                }
-            } else {
-                // split hasn't been completely calculated yet, wait until componentResize
-                splitPane.addComponentListener(new ComponentAdapter() {
-                    @Override
-                    public void componentResized(ComponentEvent e) {
-                        // remove this listener, it's a one off
-                        splitPane.removeComponentListener(this);
-                        // call the function again, this time it should actually set the divider location
-                        restoreSplit(splitPane, proportion, splits, proportions);
-                    }
-                });
-            }
-        } else {
-            // split hasn't been shown yet, wait until it's showing
-            splitPane.addHierarchyListener(new HierarchyListener() {
-                @Override
-                public void hierarchyChanged(HierarchyEvent e) {
-                    boolean isShowingChangeEvent = (e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0;
-
-                    if (isShowingChangeEvent && splitPane.isShowing()) {
-                        // remove this listener, it's a one off
-                        splitPane.removeHierarchyListener(this);
-                        // call the function again, this time it might set the size or wait for componentResize
-                        restoreSplit(splitPane, proportion, splits, proportions);
-                    }
-                }
-            });
         }
     }
 

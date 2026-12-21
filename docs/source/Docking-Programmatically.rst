@@ -5,7 +5,7 @@ Docking Programmatically
 Dock
 ----
 
-``dock`` methods of the ``Docking`` class are used to dock dockables. There are several variations of this method that allow docking directly to a window or to specific regions of other dockables. There are variations that allow specifying the divider proportions to use for ``JSplitPane`` and each form of ``dock`` allows using the ``persistentID`` directly or an instance of ``Dockable``
+``dock`` methods of the ``Docking`` class are used to dock dockables. There are several variations of this method that allow docking directly to a window or to specific regions of other dockables. There are variations that allow specifying the divider proportion, the share of the space that the new dockable takes, and each form of ``dock`` allows using the ``persistentID`` directly or an instance of ``Dockable``
 
 .. code-block:: java
 
