@@ -12,9 +12,18 @@ java {
 
 sourceSets.main.java.srcDirs = ['src']
 sourceSets.main.resources.srcDirs = ['resources']
+sourceSets.test.java.srcDirs = ['test']
 
-// NOTE: do not add new dependencies here, Modern Docking is a zero-dependency library
+// NOTE: do not add new implementation dependencies here, Modern Docking is a zero-dependency library.
+// test dependencies are fine, they are not published.
 dependencies {
+	testImplementation platform('org.junit:junit-bom:5.14.5')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+	useJUnitPlatform()
 }
 
 java {
