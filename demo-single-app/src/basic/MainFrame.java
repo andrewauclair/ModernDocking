@@ -253,7 +253,7 @@ public class MainFrame extends JFrame implements Callable<Integer> {
 
         JMenuItem bringtofront = new JMenuItem("Bring One to Front");
         bringtofront.addActionListener(e -> {
-            Docking.bringToFront("one");
+            Docking.bringToFront("output");
         });
         view.add(bringtofront);
 

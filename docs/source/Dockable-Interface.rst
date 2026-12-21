@@ -207,7 +207,7 @@ Wrappable in Scrollpane
 
     boolean isWrappableInScrollpane()
 
-:Default: :java:`false`
+:Default: :java:`true`
 
 Allows the application to specify whether the docking framework should automatically wrap the Dockable component in a :java:`JScrollPane`.
 

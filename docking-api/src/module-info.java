@@ -2,7 +2,7 @@
  * Module for the Modern Docking framework
  */
 module modern_docking.api {
-	requires java.desktop;
+	requires transitive java.desktop;
     requires java.logging;
 
     exports io.github.andrewauclair.moderndocking;

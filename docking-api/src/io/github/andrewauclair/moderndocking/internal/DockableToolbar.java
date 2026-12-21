@@ -188,13 +188,13 @@ public class DockableToolbar extends JPanel implements ComponentListener {
 			boolean isSelected = buttonGroup.getSelection() == entry.button.getModel();
 
 			if (entry.panel.isVisible() && !isSelected) {
-				DockingListeners.fireHiddenEvent(entry.dockable.getDockable());
+				DockingInternal.listeners(docking).fireHiddenEvent(entry.dockable.getDockable());
 			}
 			else if (!entry.panel.isVisible() && isSelected) {
-				DockingListeners.fireShownEvent(entry.dockable.getDockable());
+				DockingInternal.listeners(docking).fireShownEvent(entry.dockable.getDockable());
 			}
 			else if (isSelected) {
-				DockingListeners.fireShownEvent(entry.dockable.getDockable());
+				DockingInternal.listeners(docking).fireShownEvent(entry.dockable.getDockable());
 			}
 
 			// set only a single panel visible
@@ -207,6 +207,23 @@ public class DockableToolbar extends JPanel implements ComponentListener {
 				controller.dockableDisplayed(this);
 			}
 		}
+	}
+
+	/**
+	 * Display the auto-hide panel of a dockable on this toolbar, as if its button was clicked
+	 *
+	 * @param dockable Dockable to display
+	 * @return True if the dockable is on this toolbar
+	 */
+	public boolean showDockable(DockableWrapper dockable) {
+		for (Entry entry : dockables) {
+			if (entry.dockable == dockable) {
+				entry.button.setSelected(true);
+				updateButtons();
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

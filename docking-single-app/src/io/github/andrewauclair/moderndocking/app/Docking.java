@@ -29,7 +29,6 @@ import io.github.andrewauclair.moderndocking.event.DockingListener;
 import io.github.andrewauclair.moderndocking.event.MaximizeListener;
 import io.github.andrewauclair.moderndocking.event.NewFloatingFrameListener;
 import io.github.andrewauclair.moderndocking.internal.DockingInternal;
-import io.github.andrewauclair.moderndocking.internal.DockingListeners;
 import io.github.andrewauclair.moderndocking.layouts.DynamicDockableCreationListener;
 import io.github.andrewauclair.moderndocking.ui.ToolbarLocation;
 import java.awt.Dimension;
@@ -392,7 +391,8 @@ public class Docking {
     }
 
     /**
-     * bring the specified dockable to the front if it is in a tabbed panel
+     * bring the specified dockable to the front. Selects its tab if it is in a tabbed panel and shows it if it is
+     * auto-hidden.
      *
      * @param dockable Dockable to bring to the front
      */
@@ -496,35 +496,35 @@ public class Docking {
         instance.minimize(dockable);
     }
 
-    public void autoShowDockable(Dockable dockable) {
+    public static void autoShowDockable(Dockable dockable) {
         instance.autoShowDockable(dockable);
     }
 
-    public void autoShowDockable(String persistentID) {
+    public static void autoShowDockable(String persistentID) {
         instance.autoShowDockable(persistentID);
     }
 
-    public void autoHideDockable(Dockable dockable) {
+    public static void autoHideDockable(Dockable dockable) {
         instance.autoHideDockable(dockable);
     }
 
-    public void autoHideDockable(String persistentID) {
+    public static void autoHideDockable(String persistentID) {
         instance.autoHideDockable(persistentID);
     }
 
-    public void autoHideDockable(Dockable dockable, ToolbarLocation location) {
+    public static void autoHideDockable(Dockable dockable, ToolbarLocation location) {
         instance.autoHideDockable(dockable, location);
     }
 
-    public void autoHideDockable(String persistentID, ToolbarLocation location) {
+    public static void autoHideDockable(String persistentID, ToolbarLocation location) {
         instance.autoHideDockable(persistentID, location);
     }
 
-    public void autoHideDockable(Dockable dockable, ToolbarLocation location, Window window) {
+    public static void autoHideDockable(Dockable dockable, ToolbarLocation location, Window window) {
         instance.autoHideDockable(dockable, location, window);
     }
 
-    public void autoHideDockable(String persistentID, ToolbarLocation location, Window window) {
+    public static void autoHideDockable(String persistentID, ToolbarLocation location, Window window) {
         instance.autoHideDockable(persistentID, location, window);
     }
 
@@ -609,7 +609,7 @@ public class Docking {
      * @param listener Listener to add
      */
     public static void addNewFloatingFrameListener(NewFloatingFrameListener listener) {
-        DockingListeners.addNewFloatingFrameListener(listener);
+        instance.addNewFloatingFrameListener(listener);
     }
 
     /**
@@ -618,7 +618,7 @@ public class Docking {
      * @param listener Listener to remove
      */
     public static void removeNewFloatingFrameListener(NewFloatingFrameListener listener) {
-        DockingListeners.removeNewFloatingFrameListener(listener);
+        instance.removeNewFloatingFrameListener(listener);
     }
 
     public static void setUserDynamicDockableCreationListener(DynamicDockableCreationListener listener) {

@@ -181,7 +181,8 @@ public class DockedAutoHidePanel extends JPanel implements ComponentListener, Mo
 			int width = (int) (root.getWidth() / 4.0); // default width, 1/4 of root width
 			int height = toolbarSize.height; // match height of toolbar
 
-			if (configured)
+			// never reuse an empty size, fall back to the default instead
+			if (configured && getWidth() + widthDifference > 0)
 			{
 				width = getWidth() + widthDifference;
 			}
@@ -202,7 +203,8 @@ public class DockedAutoHidePanel extends JPanel implements ComponentListener, Mo
 			int width = toolbarSize.width; // match width of toolbar
 			int height = (int) (root.getHeight() / 4.0); // default height, 1/4 of root height
 
-			if (configured)
+			// never reuse an empty size, fall back to the default instead
+			if (configured && getHeight() + widthDifference > 0)
 			{
 				height = getHeight() + widthDifference;
 			}
