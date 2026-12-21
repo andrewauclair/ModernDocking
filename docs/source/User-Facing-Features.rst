@@ -35,8 +35,10 @@ The root also has North, South, East and West handles to dock the dockable direc
 Adjusting Split
 -----------------------------
 
-Splits can be adjusted and perform continuous layout. Dragging a divider only resizes the two panels on either side of it,
-and it stops when either panel reaches its minimum size. Double-clicking a divider gives the two panels beside it equal space.
+Splits can be adjusted and perform continuous layout. Dragging a divider only resizes the panels that touch it: the two
+panels on either side of it and, inside those, only the panels along the edge that moves. Panels further from the divider
+keep their size. The drag stops when the panels can't get any smaller. Double-clicking a divider gives the two panels beside
+it equal space.
 
 Splits stay flat. Docking a dockable beside one that is already in a row or column adds it to that row or column, so every
 divider can be moved on its own. Docking takes space only from the dockable that was docked beside, and undocking gives it back.

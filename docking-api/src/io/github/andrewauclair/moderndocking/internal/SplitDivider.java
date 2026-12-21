@@ -41,16 +41,6 @@ public class SplitDivider extends JComponent {
 	private int dragStartPosition;
 
 	/**
-	 * Size of the panel before this divider when the drag started
-	 */
-	private int firstSizeAtDragStart;
-
-	/**
-	 * Size of the panel after this divider when the drag started
-	 */
-	private int secondSizeAtDragStart;
-
-	/**
 	 * Create a new divider for a split
 	 *
 	 * @param split The split this divider belongs to
@@ -78,7 +68,7 @@ public class SplitDivider extends JComponent {
 
 			@Override
 			public void mouseReleased(MouseEvent e) {
-				split.dividerDragFinished();
+				split.finishDividerDrag();
 			}
 
 			@Override
@@ -94,21 +84,12 @@ public class SplitDivider extends JComponent {
 	}
 
 	private void startDrag(MouseEvent e) {
-		int index = dividerIndex();
-
-		if (index == -1) {
-			return;
-		}
-
 		dragStartPosition = positionAlongSplit(e);
-		firstSizeAtDragStart = split.childSize(index);
-		secondSizeAtDragStart = split.childSize(index + 1);
+		split.startDividerDrag(dividerIndex());
 	}
 
 	private void drag(MouseEvent e) {
-		int distance = positionAlongSplit(e) - dragStartPosition;
-
-		split.dragDivider(dividerIndex(), firstSizeAtDragStart, secondSizeAtDragStart, distance);
+		split.dragDivider(positionAlongSplit(e) - dragStartPosition);
 	}
 
 	/**

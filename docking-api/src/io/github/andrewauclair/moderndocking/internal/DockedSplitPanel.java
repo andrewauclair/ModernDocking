@@ -108,6 +108,11 @@ public class DockedSplitPanel extends DockingPanel {
 	private LastLayout lastLayout = null;
 
 	/**
+	 * The divider drag in progress, if any
+	 */
+	private DividerDrag activeDrag = null;
+
+	/**
 	 * Create a new, empty DockedSplitPanel
 	 *
 	 * @param docking The docking instance
@@ -514,30 +519,56 @@ public class DockedSplitPanel extends DockingPanel {
 	}
 
 	/**
-	 * Move a divider. Only the panels on either side of the divider change size.
+	 * Start dragging a divider. Remembers the sizes of everything the drag can change, so every step of the drag starts
+	 * from the same place and dragging back puts everything back exactly.
 	 *
 	 * @param index Index of the divider
-	 * @param firstSizeAtStart Size of the panel before the divider when the drag started
-	 * @param secondSizeAtStart Size of the panel after the divider when the drag started
-	 * @param distance Distance dragged since the drag started
 	 */
-	public void dragDivider(int index, int firstSizeAtStart, int secondSizeAtStart, int distance) {
+	public void startDividerDrag(int index) {
 		if (!isDividerIndex(index)) {
 			return;
 		}
 
-		int firstMinimum = sizeAlongSplit(children.get(index).getMinimumSize());
-		int secondMinimum = sizeAlongSplit(children.get(index + 1).getMinimumSize());
-
-		int firstSize = SplitLayoutMath.dragFirstSize(firstSizeAtStart, secondSizeAtStart, firstMinimum, secondMinimum, distance);
-
-		sharePairSpace(index, firstSize, firstSizeAtStart + secondSizeAtStart);
+		activeDrag = new DividerDrag(index, childSize(index), childSize(index + 1));
+		activeDrag.saveSplitSizes(children.get(index));
+		activeDrag.saveSplitSizes(children.get(index + 1));
 	}
 
 	/**
-	 * Called when the user lets go of a divider
+	 * Move the divider being dragged. Only the panels touching the divider change size: the two panels beside it, and
+	 * inside them, only the nested panels along the edge that moved.
+	 *
+	 * @param distance Distance dragged since the drag started, negative toward the start of the split
 	 */
-	public void dividerDragFinished() {
+	public void dragDivider(int distance) {
+		if (activeDrag == null || !isDividerIndex(activeDrag.index)) {
+			return;
+		}
+
+		activeDrag.restoreSplitSizes();
+
+		int index = activeDrag.index;
+		DockingPanel first = children.get(index);
+		DockingPanel second = children.get(index + 1);
+
+		int firstMinimum = sizeAlongSplit(first.getMinimumSize());
+		int secondMinimum = sizeAlongSplit(second.getMinimumSize());
+
+		int firstSize = SplitLayoutMath.dragFirstSize(activeDrag.firstSize, activeDrag.secondSize, firstMinimum, secondMinimum, distance);
+		int change = firstSize - activeDrag.firstSize;
+
+		// the divider is the end edge of the first panel and the start edge of the second
+		edgeMoved(first, orientation, true, change, activeDrag);
+		edgeMoved(second, orientation, false, -change, activeDrag);
+
+		sharePairSpace(index, firstSize, activeDrag.firstSize + activeDrag.secondSize);
+	}
+
+	/**
+	 * Finish dragging a divider
+	 */
+	public void finishDividerDrag() {
+		activeDrag = null;
 		docking.getAppState().persist();
 	}
 
@@ -551,13 +582,56 @@ public class DockedSplitPanel extends DockingPanel {
 			return;
 		}
 
-		double pairWeight = weights.get(index) + weights.get(index + 1);
+		int firstSize = childSize(index);
+		int evenSize = (firstSize + childSize(index + 1)) / 2;
 
-		weights.set(index, pairWeight / 2);
-		weights.set(index + 1, pairWeight / 2);
+		startDividerDrag(index);
+		dragDivider(evenSize - firstSize);
+		finishDividerDrag();
+	}
 
-		layoutChanged();
-		docking.getAppState().persist();
+	/**
+	 * A panel beside a dragged divider changed size because one of its edges moved. If the panel is a split, only the
+	 * panels inside it that touch that edge change size, all the way down. Everything else keeps its size.
+	 *
+	 * @param panel The panel that changed size
+	 * @param edgeOrientation Orientation of the split whose divider moved
+	 * @param atEnd True if the end edge (right or bottom) of the panel moved, false for its start edge (left or top)
+	 * @param change How much the panel grew, negative if it shrank
+	 * @param drag The drag in progress
+	 */
+	private static void edgeMoved(DockingPanel panel, int edgeOrientation, boolean atEnd, int change, DividerDrag drag) {
+		if (!(panel instanceof DockedSplitPanel)) {
+			return;
+		}
+
+		DockedSplitPanel split = (DockedSplitPanel) panel;
+
+		// a split that hadn't been laid out when the drag started has no sizes to keep, it resizes evenly instead
+		if (!drag.hasSavedSizes(split)) {
+			return;
+		}
+
+		if (split.orientation == edgeOrientation) {
+			// the split runs the same direction as the drag, so only its first or last panel touches the moving edge
+			int edgeIndex = 0;
+
+			if (atEnd) {
+				edgeIndex = split.children.size() - 1;
+			}
+
+			// the weights are pixel sizes during a drag, so growing the panel at the edge by the change keeps the rest as they are
+			split.weights.set(edgeIndex, Math.max(0, split.weights.get(edgeIndex) + change));
+			split.layoutChanged();
+
+			edgeMoved(split.children.get(edgeIndex), edgeOrientation, atEnd, change, drag);
+		}
+		else {
+			// the split runs across the drag, so the moving edge touches every panel in it
+			for (DockingPanel child : split.children) {
+				edgeMoved(child, edgeOrientation, atEnd, change, drag);
+			}
+		}
 	}
 
 	/**
@@ -847,6 +921,59 @@ public class DockedSplitPanel extends DockingPanel {
 		 */
 		boolean matches(List<DockingPanel> currentChildren, List<Double> currentWeights) {
 			return children.equals(currentChildren) && weights.equals(currentWeights);
+		}
+	}
+
+	/**
+	 * A divider drag in progress. Holds the sizes of the two panels beside the divider and of every split inside them
+	 * when the drag started.
+	 */
+	private static class DividerDrag {
+		private final int index;
+		private final int firstSize;
+		private final int secondSize;
+		private final Map<DockedSplitPanel, List<Double>> splitSizes = new HashMap<>();
+
+		DividerDrag(int index, int firstSize, int secondSize) {
+			this.index = index;
+			this.firstSize = firstSize;
+			this.secondSize = secondSize;
+		}
+
+		/**
+		 * Switch every split inside the panel to pixel weights and remember them
+		 */
+		void saveSplitSizes(DockingPanel panel) {
+			if (!(panel instanceof DockedSplitPanel)) {
+				return;
+			}
+
+			DockedSplitPanel split = (DockedSplitPanel) panel;
+
+			if (split.useCurrentSizesAsWeights()) {
+				splitSizes.put(split, new ArrayList<>(split.weights));
+			}
+
+			for (DockingPanel child : split.children) {
+				saveSplitSizes(child);
+			}
+		}
+
+		boolean hasSavedSizes(DockedSplitPanel split) {
+			return splitSizes.containsKey(split);
+		}
+
+		/**
+		 * Put every split back the way it was when the drag started
+		 */
+		void restoreSplitSizes() {
+			for (Map.Entry<DockedSplitPanel, List<Double>> entry : splitSizes.entrySet()) {
+				DockedSplitPanel split = entry.getKey();
+
+				split.weights.clear();
+				split.weights.addAll(entry.getValue());
+				split.layoutChanged();
+			}
 		}
 	}
 }

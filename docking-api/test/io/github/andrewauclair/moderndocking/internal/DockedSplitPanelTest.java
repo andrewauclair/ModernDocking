@@ -295,7 +295,7 @@ class DockedSplitPanelTest {
 			int widthOfA = split.childSize(0);
 			int widthOfB = split.childSize(1);
 
-			split.dragDivider(0, widthOfA, widthOfB, 40);
+			drag(split, 0, 40);
 			layOut();
 
 			assertEquals(widthOfA + 40, split.childSize(0));
@@ -315,7 +315,7 @@ class DockedSplitPanelTest {
 			int widthOfA = split.childSize(0);
 			int widthOfB = split.childSize(1);
 
-			split.dragDivider(0, widthOfA, widthOfB, 10_000);
+			drag(split, 0, 10_000);
 			layOut();
 
 			assertEquals(split.getChildren().get(1).getMinimumSize().width, split.childSize(1));
@@ -486,6 +486,75 @@ class DockedSplitPanelTest {
 			}
 		}
 		return count;
+	}
+
+	@Test
+	void draggingADividerOnlyResizesNestedPanelsTouchingIt() throws Exception {
+		onEdt(() -> {
+			// a and b side by side, c below both of them, explorer to the right of all three
+			TestDockable explorer = register("explorer");
+
+			docking.dock(b, a, DockingRegion.EAST, 0.4);
+			docking.dock(c, frame, DockingRegion.SOUTH, 0.5);
+			docking.dock(explorer, frame, DockingRegion.EAST, 0.4);
+			layOut();
+
+			DockedSplitPanel outer = rootSplit();
+			int widthOfA = widthOf(a);
+			int widthOfB = widthOf(b);
+			int widthOfC = widthOf(c);
+			int widthOfExplorer = widthOf(explorer);
+
+			outer.startDividerDrag(0);
+			outer.dragDivider(-60);
+			layOut();
+
+			// a doesn't touch the divider, b and c do
+			assertEquals(widthOfA, widthOf(a));
+			assertEquals(widthOfB - 60, widthOf(b));
+			assertEquals(widthOfC - 60, widthOf(c));
+			assertEquals(widthOfExplorer + 60, widthOf(explorer));
+
+			// dragging back to where the drag started puts everything back
+			outer.dragDivider(0);
+			layOut();
+
+			assertEquals(widthOfA, widthOf(a));
+			assertEquals(widthOfB, widthOf(b));
+			assertEquals(widthOfC, widthOf(c));
+		});
+	}
+
+	@Test
+	void anEdgePanelAtItsMinimumPushesThePanelsBehindIt() throws Exception {
+		onEdt(() -> {
+			TestDockable explorer = register("explorer");
+
+			docking.dock(b, a, DockingRegion.EAST, 0.4);
+			docking.dock(c, frame, DockingRegion.SOUTH, 0.5);
+			docking.dock(explorer, frame, DockingRegion.EAST, 0.4);
+			layOut();
+
+			DockedSplitPanel outer = rootSplit();
+			int widthOfA = widthOf(a);
+
+			drag(outer, 0, -10_000);
+
+			DockingPanel panelOfB = (DockingPanel) SwingUtilities.getAncestorOfClass(DockedSimplePanel.class, b);
+
+			assertEquals(panelOfB.getMinimumSize().width, widthOf(b));
+			assertTrue(widthOf(a) < widthOfA);
+		});
+	}
+
+	private void drag(DockedSplitPanel split, int divider, int distance) {
+		split.startDividerDrag(divider);
+		split.dragDivider(distance);
+		layOut();
+	}
+
+	private static int widthOf(TestDockable dockable) {
+		return SwingUtilities.getAncestorOfClass(DockedSimplePanel.class, dockable).getWidth();
 	}
 
 	private TestDockable register(String id) {
